@@ -1,0 +1,165 @@
+import React, { useState } from 'react';
+import { Link, useNavigate, Routes, Route } from 'react-router-dom';
+import { FaChartBar, FaUsers, FaClock, FaMapMarkedAlt, FaExclamationTriangle, FaCheckCircle } from 'react-icons/fa';
+import ReportVerification from '../components/ReportVerification';
+import '../styles/AdminDashboard.css';
+
+// Initial dummy data
+const DUMMY_REPORTS = [
+  {
+    id: 1,
+    title: 'Pothole on Main Street',
+    description: 'Large pothole near the intersection',
+    location: '123 Main St',
+    status: 'pending',
+    userId: 2,
+    createdAt: '2025-10-20T10:00:00Z',
+    image: 'https://example.com/pothole-image.jpg' // Add sample image URL
+  }
+];
+
+const DUMMY_USERS = [
+  {
+    id: 1,
+    name: 'Admin User',
+    email: 'admin@example.com',
+    role: 'admin'
+  },
+  {
+    id: 2,
+    name: 'John Doe',
+    email: 'john@example.com',
+    role: 'user'
+  }
+];
+
+function DashboardContent({ reports, users, navigate }) {
+  return (
+    <>
+      <header className="dashboard-header">
+        <h1>
+          <FaChartBar className="header-icon" />
+          Admin Command Center
+        </h1>
+        <div className="header-nav">
+          <Link to="/admin" className="nav-link active">Overview</Link>
+          <Link to="/admin/reports/verify" className="nav-link">Reports</Link>
+          <Link to="/admin/users" className="nav-link">Users</Link>
+        </div>
+      </header>
+
+      <div className="stats-grid">
+        <div className="stat-card reports">
+          <div className="stat-icon">
+            <FaMapMarkedAlt />
+          </div>
+          <div className="stat-content">
+            <h3>Total Reports</h3>
+            <div className="stat-number">{reports.length}</div>
+            <div className="stat-trend positive">
+              <span>↑ 12%</span> vs last month
+            </div>
+          </div>
+        </div>
+
+        <div className="stat-card users">
+          <div className="stat-icon">
+            <FaUsers />
+          </div>
+          <div className="stat-content">
+            <h3>Active Users</h3>
+            <div className="stat-number">{users.length}</div>
+            <div className="stat-trend positive">
+              <span>↑ 8%</span> vs last month
+            </div>
+          </div>
+        </div>
+
+        <div className="stat-card pending">
+          <div className="stat-icon">
+            <FaClock />
+          </div>
+          <div className="stat-content">
+            <h3>Pending Reports</h3>
+            <div className="stat-number">
+              {reports.filter(report => report.status === 'pending').length}
+            </div>
+            <div className="stat-trend neutral">
+              <span>→ No change</span> vs last month
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="quick-actions">
+        <h2>Quick Actions</h2>
+        <div className="action-buttons">
+          <button className="action-btn verify" onClick={() => navigate('/admin/reports/verify')}>
+            <FaCheckCircle />
+            Verify Reports
+          </button>
+          <button className="action-btn hazard" onClick={() => navigate('/admin/reports/hazards')}>
+            <FaExclamationTriangle />
+            Review Hazards
+          </button>
+        </div>
+      </div>
+
+      <div className="activity-feed">
+        <h2>Recent Activity</h2>
+        <div className="activity-list">
+          {reports.slice(0, 3).map(report => (
+            <div key={report.id} className="activity-item">
+              <div className="activity-icon report"></div>
+              <div className="activity-content">
+                <h4>{report.title}</h4>
+                <p>{report.description}</p>
+                <span className="activity-time">
+                  {new Date(report.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function AdminDashboard() {
+  const [reports, setReports] = useState(DUMMY_REPORTS);
+  const [users] = useState(DUMMY_USERS);
+  const navigate = useNavigate();
+
+  const handleVerifyReport = (reportId, status) => {
+    setReports(prevReports => 
+      prevReports.map(report => 
+        report.id === reportId 
+          ? { ...report, status }
+          : report
+      )
+    );
+  };
+
+  return (
+    <div className="admin-dashboard">
+      <Routes>
+        <Route 
+          path="/" 
+          element={<DashboardContent reports={reports} users={users} navigate={navigate} />} 
+        />
+        <Route 
+          path="/reports/verify" 
+          element={
+            <ReportVerification 
+              reports={reports.filter(r => r.status === 'pending')}
+              onVerify={handleVerifyReport}
+            />
+          } 
+        />
+      </Routes>
+    </div>
+  );
+}
+
+export default AdminDashboard;
